@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/me/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_work"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/device/approve": {
         parameters: {
             query?: never;
@@ -364,6 +380,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["companies_audit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/{companyId}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["companies_insights"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1412,6 +1444,60 @@ export interface operations {
             };
         };
     };
+    analytics_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        risks: {
+                            /** @enum {string} */
+                            id: "overload" | "focus_errors" | "motivation" | "absence" | "turnover";
+                            /** @enum {string} */
+                            level: "low" | "medium" | "high";
+                            value: number;
+                            metric: string;
+                            change: ("worse" | "better" | "same") | null;
+                        }[];
+                        causes: {
+                            /** @enum {string} */
+                            cause: "meeting" | "bug" | "deadline" | "oncall" | "review" | "other";
+                            share: number;
+                        }[];
+                        patterns: {
+                            afterHoursMinutes: number | null;
+                            longestStreakMinutes: number | null;
+                        };
+                        actions: ("meetings" | "bugs" | "deadlines" | "oncall" | "reviews" | "after_hours" | "breaks" | "overload" | "focus_errors" | "motivation" | "absence" | "turnover" | "participation")[];
+                        overall: ("low" | "medium" | "high") | null;
+                        /** @description Último pulso laboral (0 Nunca … 4 Siempre) por dimensión */
+                        pulse: {
+                            [key: string]: number;
+                        } | null;
+                        pulseAt: string | null;
+                        checkIns: number;
+                    };
+                };
+            };
+            /** @description Token ausente, inválido o expirado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     auth_decide: {
         parameters: {
             query?: never;
@@ -2354,6 +2440,73 @@ export interface operations {
             };
         };
     };
+    companies_insights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        risks: {
+                            /** @enum {string} */
+                            id: "overload" | "focus_errors" | "motivation" | "absence" | "turnover";
+                            /** @enum {string} */
+                            level: "low" | "medium" | "high";
+                            value: number;
+                            metric: string;
+                            change: ("worse" | "better" | "same") | null;
+                        }[];
+                        causes: {
+                            /** @enum {string} */
+                            cause: "meeting" | "bug" | "deadline" | "oncall" | "review" | "other";
+                            share: number;
+                        }[];
+                        patterns: {
+                            afterHoursMinutes: number | null;
+                            longestStreakMinutes: number | null;
+                        };
+                        actions: ("meetings" | "bugs" | "deadlines" | "oncall" | "reviews" | "after_hours" | "breaks" | "overload" | "focus_errors" | "motivation" | "absence" | "turnover" | "participation")[];
+                        overall: ("low" | "medium" | "high") | null;
+                        /** Format: uuid */
+                        teamId: string;
+                        name: string;
+                        periodEnd: string | null;
+                        metrics: {
+                            [key: string]: {
+                                value: number;
+                                sampleSize: number;
+                            };
+                        };
+                    }[];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Token ausente, inválido o expirado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     companies_listInvites: {
         parameters: {
             query?: never;
@@ -2898,7 +3051,7 @@ export interface operations {
     companies_metrics: {
         parameters: {
             query?: {
-                metricKey?: "stress_zscore" | "checkin_score" | "high_load_share";
+                metricKey?: "stress_zscore" | "checkin_score" | "high_load_share" | "pulse_focus" | "pulse_errors" | "pulse_energy" | "pulse_overload" | "absence_share" | "leave_share" | "after_hours_minutes" | "longest_streak_minutes" | "participation" | "cause_meeting" | "cause_bug" | "cause_deadline" | "cause_oncall" | "cause_review" | "cause_other";
             };
             header?: never;
             path: {
@@ -4497,7 +4650,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "MBI" | "OLBI" | "UWES";
+                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "PULSE" | "MBI" | "OLBI" | "UWES";
             };
             cookie?: never;
         };
@@ -4573,7 +4726,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "MBI" | "OLBI" | "UWES";
+                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "PULSE" | "MBI" | "OLBI" | "UWES";
             };
             cookie?: never;
         };
@@ -4613,7 +4766,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "MBI" | "OLBI" | "UWES";
+                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "PULSE" | "MBI" | "OLBI" | "UWES";
             };
             cookie?: never;
         };
@@ -4689,7 +4842,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "MBI" | "OLBI" | "UWES";
+                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "PULSE" | "MBI" | "OLBI" | "UWES";
             };
             cookie?: never;
         };
@@ -4764,7 +4917,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7";
+                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "PULSE";
             };
             cookie?: never;
         };
@@ -4841,7 +4994,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7";
+                code: "PSS10" | "WHO5" | "PHQ9" | "GAD7" | "PULSE";
             };
             cookie?: never;
         };
